@@ -4,7 +4,7 @@
 
 **One integration layer for every bxnde script — frameworks, inventories, UI and more, configured in game.**
 
-![version](https://img.shields.io/badge/version-0.12.1-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.13.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
@@ -18,7 +18,7 @@ Shared integration layer for every bxnde script. bxnde scripts never call a fram
 - **Auto-detection** of the framework and of every integrated resource, with in-game overrides (`/bridgeconfig`)
 - **One API** for frameworks, inventories, notify, progress bars, text UI, target, society money, vehicle keys, fuel, wardrobe, billing, revive / heal, radial menu, HUD and screenshots
 - **Shared look** for every bxnde UI: 5 layouts, accent colours, custom logo and a personal theme per player
-- **Key hints**: a clean on-screen prompt for placement and aiming modes instead of the GTA help text
+- **bxnde-interface** support: the bxnde look for notifications, menus, dialogs and key hints
 - Drop-in provider files for anything not supported out of the box
 - 15 languages, no config file, no SQL import
 
@@ -30,6 +30,7 @@ Shared integration layer for every bxnde script. bxnde scripts never call a fram
    ensure oxmysql
    ensure your-framework
    ensure bxnde-bridge     # AFTER the framework and the integrated resources
+   ensure bxnde-interface  # the bxnde UI (notifications, menus, dialogs), right after the bridge
    ensure bxnde-...        # bxnde scripts after the bridge
    ```
 3. In game: `/bridgeconfig`. It shows what was detected and lets you override it.
@@ -41,10 +42,10 @@ No SQL import is needed, the `bxnde_bridge_settings` table is created automatica
 | Module | Order |
 |---|---|
 | Framework | qs-core, qbx_core, qb-core, es_extended |
-| Notify | **bxnde** (built-in), qs-interface, ox_lib, qs-core, qb-core, es_extended, native |
-| Progress bar | **bxnde** (built-in), qs-interface, ox_lib, qs-core, native |
-| Text UI | **bxnde** (built-in), qs-textui, ox_lib, native |
-| Interaction | **bxnde** (built-in, 3D), qs-textui (3D), ox_target, qb-target, native |
+| Notify | **bxnde-interface**, qs-interface, ox_lib, qs-core, qb-core, es_extended, native |
+| Progress bar | **bxnde-interface**, qs-interface, ox_lib, qs-core, native |
+| Text UI | **bxnde-interface**, qs-textui, ox_lib, native |
+| Interaction | **bxnde-interface** (3D), qs-textui (3D), ox_target, qb-target, native |
 | Inventory | qs-inventory, ox_inventory, qb-inventory, qs-core, es_extended |
 | Society account | qs-banking, qb-banking, esx_addonaccount |
 | Vehicle keys | qs-vehiclekeys, qbx_vehiclekeys, qb-vehiclekeys |
@@ -55,31 +56,25 @@ No SQL import is needed, the `bxnde_bridge_settings` table is created automatica
 | Billing | qs-billing |
 | Revive / heal | qs-medical-creator, qb-ambulancejob, esx_ambulancejob, native |
 | Target menu (players, vehicles) | ox_target, qb-target |
-| Radial menu | qs-radialmenu, **bxnde** (built-in), ox_lib |
-| Context menu | **bxnde** (built-in), ox_lib |
-| Alert dialog | **bxnde** (built-in), ox_lib |
-| Input dialog | **bxnde** (built-in), ox_lib |
-| Skill check | **bxnde** (built-in), ox_lib |
+| Radial menu | qs-radialmenu, **bxnde-interface**, ox_lib |
+| Context menu | **bxnde-interface**, ox_lib |
+| Alert dialog | **bxnde-interface**, ox_lib |
+| Input dialog | **bxnde-interface**, ox_lib |
+| Skill check | **bxnde-interface**, ox_lib |
 
-### Built-in bxnde UI
+### bxnde-interface
 
-Every UI module has a built-in provider called `bxnde`. It needs no other resource, is picked first by
-the automatic detection and is drawn in the bxnde look (the appearance set on the panel, or the
-player's personal theme):
+The bxnde look for every UI module comes from a separate resource, **bxnde-interface**. When it runs,
+the automatic detection picks it first for notifications, progress bar, text UI, interaction points,
+context menu, alert, input dialog, skill check and (when qs-radialmenu does not run) the radial menu.
+Its own panel (`/interfaceconfig`) sets the positions, the progress style and the radial key, with a
+live preview and a test button for every element.
 
-- **Notifications**: success / error / warning / info with an icon tile, optional title and a time line; 6 positions; GTA colour codes are removed
-- **Progress bar**: bar or circle style, label, icon, percentage and time left, `X` to cancel when allowed, animation (`anim = { dict, clip, flag }` or `{ scenario }`), prop (`prop = { model, bone, pos, rot }`), movement / vehicle / combat controls disabled while it runs
-- **Text UI**: a pill with a pulsing keycap, left / right / bottom
-- **Interaction points**: a ring over every point in range and a `[E] label` card over the nearest usable one
-- **Context menu**: submenus, icons, images, descriptions, metadata, progress, badges, disabled / read-only rows, mouse and keyboard (arrows, Enter, Backspace, Esc)
-- **Alert**: confirmation dialog with info / success / warning / danger tone
-- **Input dialog**: input, number, textarea, select, checkbox, slider, colour and date rows with required fields
-- **Radial menu**: a wheel with submenus, selected by mouse direction; also the global radial menu (`F1` by default, players can rebind it) when the bxnde provider is active
-- **Skill check**: rounds of a moving needle over a target zone, with one or several keys
-- **Sounds**: soft UI sounds for every bxnde window, click, toggle, notification, progress, menu and skill check; on/off and volume on the panel
+The key hints (`Bridge.ShowKeyHints`) and the placement preview (`Bridge.ShowPlacementPreview`) are
+always drawn by bxnde-interface. Without it they do nothing (one warning in F8).
 
-The **Built-in UI** page of `/bridgeconfig` sets the positions, the progress style, the radial key, the
-sounds and the volume, shows a live preview of every widget and has a test button for each.
+The UI sounds (on / off, volume) stay a bridge setting: Appearance page of `/bridgeconfig`. They are
+used by every bxnde window.
 
 The `ox_lib` providers (context, alert, input, radial, skill check, notify, progress, text UI) can be
 chosen on the Integrations page when a server prefers the ox_lib look.
@@ -226,6 +221,7 @@ Bridge.SetHudHidden(true)                    -- hide HUD and minimap while your 
 Bridge.IsHudHidden()
 
 -- Key hints: the bxnde prompt for modes (placement, aiming), instead of the GTA help text.
+-- Drawn by bxnde-interface.
 -- Safe to call every frame (only changes reach the screen); hidden when your resource stops.
 -- Icon tokens: WHEEL, LMB, RMB, LEFT, RIGHT, UP, DOWN, ENTER, BACKSPACE, SHIFT, SPACE, ESC, CTRL, ALT, TAB, PGUP, PGDN.
 Bridge.ShowKeyHints({
@@ -241,6 +237,7 @@ Bridge.HideKeyHints()
 
 -- Placement preview: a bxnde card in the world with a ring on the ground and a facing arrow,
 -- instead of GTA markers. Call every frame while placing; hidden when your resource stops.
+-- Drawn by bxnde-interface.
 Bridge.ShowPlacementPreview({ coords = vec3(x, y, z + 1.0), ground = vec3(x, y, z), heading = 90.0,
     label = 'Duty', icon = 'clipboard-check', tone = 'ok', radius = 0.5 })   -- tone 'warn' = red
 Bridge.HidePlacementPreview()
@@ -269,7 +266,7 @@ Bridge.AddVehicleTarget({ ... })
 Bridge.RemovePlayerTarget({ 'my_cuff' })
 Bridge.RemoveVehicleTarget({ ... })
 
--- Menus and dialogs (built-in bxnde UI or ox_lib, chosen in /bridgeconfig)
+-- Menus and dialogs (bxnde-interface or ox_lib, chosen in /bridgeconfig)
 Bridge.ShowContext({
     title = 'Garage', subtitle = 'LSPD', icon = 'car',
     options = {
@@ -292,7 +289,7 @@ Bridge.ShowRadial({ title = 'Vehicle', items = {
 Bridge.HideRadial()
 local ok = Bridge.SkillCheck({ 'easy', 'medium', 'hard' }, { 'e' }) -- one round per entry
 Bridge.CancelSkillCheck()
-Bridge.CloseMenus()                          -- closes every built-in menu and dialog
+Bridge.CloseMenus()                          -- closes every menu and dialog of bxnde-interface
 
 -- Icons: lucide names ('car-front'), FontAwesome classes ('fas fa-car') or image URLs.
 -- onSelect is called by the bridge: start a thread (CreateThread) in it for anything that waits.
