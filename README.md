@@ -4,7 +4,7 @@
 
 **One integration layer for every bxnde script — frameworks, inventories, UI and more, configured in game.**
 
-![version](https://img.shields.io/badge/version-0.10.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.11.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
@@ -41,10 +41,10 @@ No SQL import is needed, the `bxnde_bridge_settings` table is created automatica
 | Module | Order |
 |---|---|
 | Framework | qs-core, qbx_core, qb-core, es_extended |
-| Notify | qs-interface, ox_lib, qs-core, qb-core, es_extended, native |
-| Progress bar | qs-interface, ox_lib, qs-core, native |
-| Text UI | qs-textui, ox_lib, native |
-| Interaction | qs-textui (3D), ox_target, qb-target, native |
+| Notify | **bxnde** (built-in), qs-interface, ox_lib, qs-core, qb-core, es_extended, native |
+| Progress bar | **bxnde** (built-in), qs-interface, ox_lib, qs-core, native |
+| Text UI | **bxnde** (built-in), qs-textui, ox_lib, native |
+| Interaction | **bxnde** (built-in, 3D), qs-textui (3D), ox_target, qb-target, native |
 | Inventory | qs-inventory, ox_inventory, qb-inventory, qs-core, es_extended |
 | Society account | qs-banking, qb-banking, esx_addonaccount |
 | Vehicle keys | qs-vehiclekeys, qbx_vehiclekeys, qb-vehiclekeys |
@@ -55,7 +55,36 @@ No SQL import is needed, the `bxnde_bridge_settings` table is created automatica
 | Billing | qs-billing |
 | Revive / heal | qs-medical-creator, qb-ambulancejob, esx_ambulancejob, native |
 | Target menu (players, vehicles) | ox_target, qb-target |
-| Radial menu | qs-radialmenu (ox_lib can be chosen in /bridgeconfig) |
+| Radial menu | qs-radialmenu, **bxnde** (built-in), ox_lib |
+| Context menu | **bxnde** (built-in), ox_lib |
+| Alert dialog | **bxnde** (built-in), ox_lib |
+| Input dialog | **bxnde** (built-in), ox_lib |
+| Skill check | **bxnde** (built-in), ox_lib |
+
+### Built-in bxnde UI
+
+Every UI module has a built-in provider called `bxnde`. It needs no other resource, is picked first by
+the automatic detection and is drawn in the bxnde look (the appearance set on the panel, or the
+player's personal theme):
+
+- **Notifications**: success / error / warning / info with an icon tile, optional title and a time line; 6 positions; GTA colour codes are removed
+- **Progress bar**: bar or circle style, label, icon, percentage and time left, `X` to cancel when allowed, animation (`anim = { dict, clip, flag }` or `{ scenario }`), prop (`prop = { model, bone, pos, rot }`), movement / vehicle / combat controls disabled while it runs
+- **Text UI**: a pill with a pulsing keycap, left / right / bottom
+- **Interaction points**: a ring over every point in range and a `[E] label` card over the nearest usable one
+- **Context menu**: submenus, icons, images, descriptions, metadata, progress, badges, disabled / read-only rows, mouse and keyboard (arrows, Enter, Backspace, Esc)
+- **Alert**: confirmation dialog with info / success / warning / danger tone
+- **Input dialog**: input, number, textarea, select, checkbox, slider, colour and date rows with required fields
+- **Radial menu**: a wheel with submenus, selected by mouse direction; also the global radial menu (`F1` by default, players can rebind it) when the bxnde provider is active
+- **Skill check**: rounds of a moving needle over a target zone, with one or several keys
+- **Sounds**: soft UI sounds for every bxnde window, click, toggle, notification, progress, menu and skill check; on/off and volume on the panel
+
+The **Built-in UI** page of `/bridgeconfig` sets the positions, the progress style, the radial key, the
+sounds and the volume, shows a live preview of every widget and has a test button for each.
+
+The `ox_lib` providers (context, alert, input, radial, skill check, notify, progress, text UI) can be
+chosen on the Integrations page when a server prefers the ox_lib look.
+
+To use another resource instead, pick it for the module on the Integrations page of `/bridgeconfig`.
 
 Every integration is its own open file (not escrowed):
 
@@ -233,6 +262,33 @@ Bridge.AddPlayerTarget({ { name = 'my_cuff', label = 'Cuff', icon = 'fas fa-hand
 Bridge.AddVehicleTarget({ ... })
 Bridge.RemovePlayerTarget({ 'my_cuff' })
 Bridge.RemoveVehicleTarget({ ... })
+
+-- Menus and dialogs (built-in bxnde UI or ox_lib, chosen in /bridgeconfig)
+Bridge.ShowContext({
+    title = 'Garage', subtitle = 'LSPD', icon = 'car',
+    options = {
+        { title = 'Take out', description = 'Sultan RS', icon = 'key', onSelect = function(args) end, args = { id = 1 } },
+        { title = 'More', icon = 'ellipsis', menu = { title = 'More', options = { { title = 'Sell', event = 'my:sell' } } } },
+        { title = 'Fuel', progress = 64, readOnly = true, metadata = { { label = 'Plate', value = 'BXN 123' } } },
+    },
+})
+Bridge.HideContext()
+Bridge.IsContextOpen()
+local answer = Bridge.Alert({ header = 'Sell vehicle?', content = 'This cannot be undone.', type = 'danger' }) -- 'confirm' | 'cancel'
+local values = Bridge.Input('Invoice', {
+    { type = 'number', label = 'Amount', min = 1, max = 100000, required = true },
+    { type = 'select', label = 'Account', options = { { value = 'cash', label = 'Cash' }, { value = 'bank', label = 'Bank' } } },
+})                                           -- values[] or nil when cancelled
+Bridge.ShowRadial({ title = 'Vehicle', items = {
+    { label = 'Engine', icon = 'power', onSelect = function() end },
+    { label = 'Doors', icon = 'door-open', items = { { label = 'Front left', onSelect = function() end } } },
+} })
+Bridge.HideRadial()
+local ok = Bridge.SkillCheck({ 'easy', 'medium', 'hard' }, { 'e' }) -- one round per entry
+Bridge.CancelSkillCheck()
+Bridge.CloseMenus()                          -- closes every built-in menu and dialog
+
+-- Icons: lucide names ('car-front'), FontAwesome classes ('fas fa-car') or image URLs.
 
 -- Radial menu entry that fires a client event
 Bridge.AddRadialItem({ id = 'my_menu', label = 'My menu', icon = 'briefcase', event = 'my:client:open' })
