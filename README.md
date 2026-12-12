@@ -4,7 +4,7 @@
 
 **One integration layer for every bxnde script — frameworks, inventories, UI and more, configured in game.**
 
-![version](https://img.shields.io/badge/version-0.13.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.13.1-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
@@ -241,6 +241,11 @@ Bridge.HideKeyHints()
 Bridge.ShowPlacementPreview({ coords = vec3(x, y, z + 1.0), ground = vec3(x, y, z), heading = 90.0,
     label = 'Duty', icon = 'clipboard-check', tone = 'ok', radius = 0.5 })   -- tone 'warn' = red
 Bridge.HidePlacementPreview()
+
+-- Interaction guard: interaction points and player / vehicle targets do nothing while any script shows
+-- key hints or a placement preview, for 0.7 s after it, and while a window has the NUI focus.
+Bridge.IsInteractionBlocked()                -- check it in your own key handling
+Bridge.PauseInteractions(1500)               -- keep every interaction quiet for 1.5 s
 
 -- Personal theme (shared by every bxnde UI)
 Bridge.GetTheme()                            -- { layout, accent } or nil
