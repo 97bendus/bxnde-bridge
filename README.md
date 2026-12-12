@@ -4,7 +4,7 @@
 
 **One integration layer for every bxnde script — frameworks, inventories, UI and more, configured in game.**
 
-![version](https://img.shields.io/badge/version-0.13.1-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.14.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
@@ -42,25 +42,27 @@ No SQL import is needed, the `bxnde_bridge_settings` table is created automatica
 | Module | Order |
 |---|---|
 | Framework | qs-core, qbx_core, qb-core, es_extended |
-| Notify | **bxnde-interface**, qs-interface, ox_lib, qs-core, qb-core, es_extended, native |
-| Progress bar | **bxnde-interface**, qs-interface, ox_lib, qs-core, native |
-| Text UI | **bxnde-interface**, qs-textui, ox_lib, native |
-| Interaction | **bxnde-interface** (3D), qs-textui (3D), ox_target, qb-target, native |
-| Inventory | qs-inventory, ox_inventory, qb-inventory, qs-core, es_extended |
-| Society account | qs-banking, qb-banking, esx_addonaccount |
-| Vehicle keys | qs-vehiclekeys, qbx_vehiclekeys, qb-vehiclekeys |
-| Fuel | qs-fuelstations, ox_fuel, LegacyFuel, cdn-fuel |
-| Wardrobe | qs-appearance, illenium-appearance |
-| HUD | qs-interface, native |
-| Screenshot | screenshot-basic |
-| Billing | qs-billing |
-| Revive / heal | qs-medical-creator, qb-ambulancejob, esx_ambulancejob, native |
-| Target menu (players, vehicles) | ox_target, qb-target |
-| Radial menu | qs-radialmenu, **bxnde-interface**, ox_lib |
-| Context menu | **bxnde-interface**, ox_lib |
-| Alert dialog | **bxnde-interface**, ox_lib |
-| Input dialog | **bxnde-interface**, ox_lib |
-| Skill check | **bxnde-interface**, ox_lib |
+| Notify | **bxnde-interface**, qs-interface, okokNotify, wasabi_notify, brutal_notify, lation_ui, wasabi_uikit, ox_lib, 17mov_Hud, mythic_notify, esx_notify, ps-ui, qs-core, qb-core, es_extended, native |
+| Progress bar | **bxnde-interface**, qs-interface, lation_ui, wasabi_uikit, ox_lib, progressbar, esx_progressbar, rprogress, mythic_progbar, qs-core, native |
+| Text UI | **bxnde-interface**, qs-textui, jg-textui, lation_ui, wasabi_uikit, brutal_textui, cd_drawtextui, ox_lib, esx_textui, ps-ui, 17mov_Hud, native |
+| Interaction | **bxnde-interface** (3D), qs-textui (3D), sleepless_interact (3D), ox_target, qb-target, qtarget, lunar_bridge, native |
+| Inventory | qs-inventory, ox_inventory, tgiann-inventory, ak47_inventory, core_inventory, origen_inventory, codem-inventory, qb-inventory, qs-core, es_extended |
+| Society account | qs-banking, codem-supreme-banking, wasabi_banking, okokBanking, av_banking, Renewed-Banking, qb-banking, esx_addonaccount |
+| Vehicle keys | qs-vehiclekeys, wasabi_carlock, jg-vehiclekeys, brutal_keys, MrNewbVehicleKeys, okokVehicleKeys, jc_vehiclekeys, xd_locksystem, ti_vehicleKeys, vehicles_keys, F_RealCarKeysSystem, qbx_vehiclekeys, qb-vehiclekeys, cd_garage |
+| Fuel | qs-fuelstations, ox_fuel, lc_fuel, codem-xfuelv2, okokGasStation, ps-fuel, lj-fuel, BigDaddy-Fuel, ti_fuel, esx-sna-fuel, LegacyFuel, cdn-fuel |
+| Wardrobe | qs-appearance, illenium-appearance, 17mov_CharacterSystem, rcore_clothing, codem-appearance, tgiann-clothing, origen_clothing, p_appearance, ak47_clothing, 0r-clothingv2, sleek-clothestore, raid_clothes, bl_appearance, qb-clothing, esx_skin |
+| HUD | qs-interface, jg-hud, 17mov_Hud, native |
+| Screenshot | screenshot-basic, screencapture |
+| Billing | qs-billing, okokBilling, wasabi_billing, codem-billing, av_banking, loaf_billing, esx_billing |
+| Revive / heal | qs-medical-creator, wasabi_ambulance_v2, wasabi_ambulance, ak47_ambulancejob, ars_ambulancejob, qbx_medical, qb-ambulancejob, esx_ambulancejob, native |
+| Target menu (players, vehicles) | ox_target, qb-target, sleepless_interact, qtarget |
+| Radial menu | qs-radialmenu, qb-radialmenu, **bxnde-interface**, lation_ui, wasabi_uikit, ox_lib |
+| Context menu | **bxnde-interface**, lation_ui, wasabi_uikit, ox_lib, qb-menu |
+| Alert dialog | **bxnde-interface**, lation_ui, ox_lib |
+| Input dialog | **bxnde-interface**, lation_ui, wasabi_uikit, ox_lib, qb-input |
+| Skill check | **bxnde-interface**, lation_ui, wasabi_uikit, ox_lib, ps-ui |
+| Weather sync | qs-zoneweather, Renewed-Weathersync, cd_easytime, av_weather, qb-weathersync, vSync |
+| Dispatch | qs-police-creator, qs-dispatch, ps-dispatch, cd_dispatch3d, cd_dispatch, codem-dispatchv2, lb-tablet |
 
 ### bxnde-interface
 
@@ -183,6 +185,11 @@ Bridge.SendBill(source, target, 'police', 'Speeding', 500)   -- false = no billi
 Bridge.Revive(target)
 Bridge.Heal(target)
 
+-- Dispatch (false = no dispatch resource)
+Bridge.SendDispatch({ title = 'Store robbery', message = 'Silent alarm', code = '10-90',
+    coords = vector3(25.7, -1347.3, 29.5), jobs = { 'police' }, priority = true,
+    blip = { sprite = 161, color = 1, scale = 1.2 } })
+
 -- Other
 Bridge.HasPermission(source, rule)           -- rule of a bxnde settings panel
 Bridge.GetProvider('inventory')              -- 'qs-inventory'
@@ -262,6 +269,13 @@ Bridge.RemoveVehicleKeys(vehicle)
 Bridge.SetFuel(vehicle, 100)
 Bridge.HasScreenshot()
 Bridge.ScreenshotUpload(url, field, options, cb)
+
+-- Time and weather sync: false pauses it (interiors, shells, character creation), true resumes it
+Bridge.SetWeatherSync(false)
+
+-- Dispatch alert from the local player (position: the player's, when coords is missing)
+Bridge.HasDispatch()
+Bridge.SendDispatch({ title = 'Shots fired', code = '10-71', jobs = { 'police' }, priority = true })
 
 -- Target menu on players and vehicles (ox_target / qb-target)
 Bridge.HasTarget()
