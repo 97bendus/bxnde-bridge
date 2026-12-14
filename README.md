@@ -4,7 +4,7 @@
 
 **One integration layer for every bxnde script — frameworks, inventories, UI and more, configured in game.**
 
-![version](https://img.shields.io/badge/version-0.15.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.16.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
@@ -63,7 +63,7 @@ No SQL import is needed, the `bxnde_bridge_settings` table is created automatica
 | Skill check | **bxnde-interface**, lation_ui, wasabi_uikit, ox_lib, ps-ui |
 | Weather sync | qs-zoneweather, Renewed-Weathersync, cd_easytime, av_weather, qb-weathersync, vSync |
 | Dispatch | qs-police-creator, qs-dispatch, ps-dispatch, cd_dispatch3d, cd_dispatch, codem-dispatchv2, lb-tablet |
-| Factions (all sources together) | qs-police-creator, qs-mechanic-creator, qs-restaurant-creator, qs-crime-creator, framework jobs (usual GTA locations) |
+| Factions (all sources together, read from their database) | bxnde-jobscreator, Jobs Creator (jaksam, `jobs_data`), Jobs Creator (Lunar Scripts), job creators with `qs_jobs_data`, qs-police-creator, qs-mechanic-creator, qs-restaurant-creator, qs-crime-creator |
 
 ### bxnde-interface
 
@@ -151,6 +151,8 @@ Bridge.GetEmployees('police')                -- every employee, offline too
 -- Factions of the server: police, EMS, mechanics, restaurants, gangs... with places and vehicles
 Bridge.GetFactions()                         -- BridgeFaction[] { id, label, type, job, color, places = { {kind, label, x, y, z, h} }, vehicles, air }
 Bridge.GetFactions(true)                     -- skip the one minute cache
+-- /bridgeconfig → Factions: every source auto / always / never, every faction hidden, renamed or retyped.
+-- Own source: server/custom/factions/<name>.lua with RegisterProvider('factions', name, { resources, tables, List }).
 
 -- Jobs of the framework
 Bridge.GetJobs()
