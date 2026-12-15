@@ -70,7 +70,7 @@ No SQL import is needed, the `bxnde_bridge_settings` table is created automatica
 The bxnde look for every UI module comes from a separate resource, **bxnde-interface**. When it runs,
 the automatic detection picks it first for notifications, progress bar, text UI, interaction points,
 context menu, alert, input dialog, skill check and (when qs-radialmenu does not run) the radial menu.
-Its own panel (`/interfaceconfig`) sets the positions, the progress style and the radial key, with a
+Its own panel (`/interface_config`) sets the positions, the progress style and the radial key, with a
 live preview and a test button for every element.
 
 The key hints (`Bridge.ShowKeyHints`) and the placement preview (`Bridge.ShowPlacementPreview`) are
