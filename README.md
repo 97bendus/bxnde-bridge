@@ -4,7 +4,7 @@
 
 **One integration layer for every bxnde script — frameworks, inventories, UI and more, configured in game.**
 
-![version](https://img.shields.io/badge/version-0.16.2-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.17.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
@@ -173,6 +173,7 @@ Bridge.AddItem(source, 'water', 2, metadata)
 Bridge.RemoveItem(source, 'water', 1)
 Bridge.GetItemCount(source, 'water')
 Bridge.HasItem(source, 'water', 2)
+Bridge.RegisterUsableItem('water', function(source) end)   -- server; using the item calls the function (ESX / QBCore / Qbox)
 Bridge.CanCarryItem(source, 'water', 2)
 Bridge.GetItems()                            -- item list of the inventory
 Bridge.OpenStash(source, 'my_stash', { label = 'Storage', slots = 50, weight = 100000 })
