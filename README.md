@@ -4,7 +4,7 @@
 
 **One integration layer for every bxnde script — frameworks, inventories, UI and more, configured in game.**
 
-![version](https://img.shields.io/badge/version-0.17.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.18.1-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
@@ -141,6 +141,9 @@ Bridge.SetJob(source, 'police', 0)
 Bridge.SetDuty(source, true)
 Bridge.SetJobByIdentifier(identifier, 'police', 0)
 Bridge.GetSourceByIdentifier(identifier)
+Bridge.SetNameByIdentifier(identifier, 'John', 'Doe') -- online or offline character
+Bridge.GetMoneyByIdentifier(identifier, 'bank')      -- online or offline, nil = no such character
+Bridge.SetMoneyByIdentifier(identifier, 'bank', 5000) -- online or offline, sets the balance
 Bridge.HasGroup(source, 'admin')
 Bridge.GetCharacter(source)                  -- name, date of birth, sex, nationality, phone, job, gang, money
 Bridge.GetCharacters(license)                -- every character of a license (from the database)
@@ -357,6 +360,10 @@ AddEventHandler('bxnde-bridge:themeChanged', function(theme) end)   -- theme or 
 ```
 
 Type definitions for the Lua language server are in `types/`.
+
+## Update check
+
+A few seconds after start the resource asks the bxnde store for its newest version and prints the answer in the server console (up to date, or the versions and changes you are missing with the download link). Only the resource name and the running version are sent. Turn it off for every bxnde resource with `set bxnde_versioncheck 0`.
 
 ---
 
