@@ -4,7 +4,7 @@
 
 **One integration layer for every bxnde script — frameworks, inventories, UI and more, configured in game.**
 
-![version](https://img.shields.io/badge/version-0.18.1-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.19.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
@@ -17,25 +17,38 @@ Shared integration layer for every bxnde script. bxnde scripts never call a fram
 
 - **Auto-detection** of the framework and of every integrated resource, with in-game overrides (`/bridgeconfig`)
 - **One API** for frameworks, inventories, notify, progress bars, text UI, target, society money, vehicle keys, fuel, wardrobe, billing, revive / heal, radial menu, HUD and screenshots
-- **Shared look** for every bxnde UI: 5 layouts, accent colours, custom logo and a personal theme per player
+- **Shared look** for every bxnde UI: 6 layouts, accent colours, custom logo; change it in one script and every bxnde script follows
 - **bxnde-interface** support: the bxnde look for notifications, menus, dialogs and key hints
 - Drop-in provider files for anything not supported out of the box
+- **Item pictures** read from the inventory for every bxnde item list
 - 15 languages, no config file, no SQL import
 
 ## Installation
 
-1. Put the `bxnde-bridge` folder in your resources.
-2. `server.cfg`:
-   ```
+1. **Download** `bxnde-bridge` from the [Cfx.re portal](https://portal.cfx.re/assets/granted-assets) (Granted assets) and unzip it.
+2. **Put the folder** in your resources, for example `resources/[bxnde]/bxnde-bridge`. Keep the folder name `bxnde-bridge`: exports and events use it.
+3. **Install** [oxmysql](https://github.com/overextended/oxmysql) if you have not yet.
+4. **server.cfg**: start it after oxmysql, your framework, your inventory:
+   ```cfg
    ensure oxmysql
-   ensure your-framework
-   ensure bxnde-bridge     # AFTER the framework and the integrated resources
-   ensure bxnde-interface  # the bxnde UI (notifications, menus, dialogs), right after the bridge
-   ensure bxnde-...        # bxnde scripts after the bridge
+   ensure qb-core              # your framework: qb-core / qbx_core / es_extended / qs-core
+   ensure ox_inventory         # your inventory (any supported one)
+   ensure bxnde-bridge         # AFTER the framework and every resource it connects to
+   ensure bxnde-interface      # optional: the bxnde UI
+   ensure bxnde-...            # bxnde scripts after the bridge
    ```
-3. In game: `/bridgeconfig`. It shows what was detected and lets you override it.
+5. **Permissions**: the settings panel opens for players with the `command` ACE (usually admins); the `bxnde-bridge.admin` ACE always has full access:
+   ```cfg
+   add_ace group.admin command allow
+   add_principal identifier.fivem:1234567 group.admin   # you
+   ```
+   Who can do what is then set in game. Locked out? Server console: `bxnde-bridge:resetperms`.
+6. **Start the server.** No SQL import: the `bxnde_bridge_*` tables are created automatically. The console shows `[bxnde-bridge] started (v0.19.0)`.
+7. **Set it up in game**:
+   - `/bridgeconfig`: shows what was detected (framework, inventory, notify, target, fuel, keys...) and lets you override any of it.
+   - The look set here (layout and accent colour) is used by every bxnde script.
 
-No SQL import is needed, the `bxnde_bridge_settings` table is created automatically (the row of older versions in `bxnde_settings` is moved on the first start).
+**Updating**: download the new version, replace the `bxnde-bridge` folder and restart it. Settings and data stay in the database (older data is converted on the first start). The server console tells you when an update is out.
 
 ## Supported integrations (detection order)
 
@@ -104,11 +117,12 @@ Edit one, or add a file for your own resource next to them (`RegisterProvider('n
 
 ## Appearance
 
-Every bxnde UI follows the appearance set on the panel's Appearance page:
+Every bxnde UI follows **one shared look**. Saving the appearance in `/bridgeconfig` or in the settings panel of any bxnde script changes it in all of them, so every window opens with the same layout and colour:
 
-- 5 layouts with a different structure: Classic, Dock, Rail, Fullscreen, Float
+- 6 layouts with a different structure: Classic, Dock, Rail, Fullscreen, Float, Cyber
 - 8 accent presets or any custom colour
 - Logo URL
+- Players can still pick a personal theme (boss menus and player panels); it is removed for the player who saves a new shared look
 
 While any bxnde panel is open the HUD and the minimap are hidden.
 
@@ -176,6 +190,10 @@ Bridge.AddItem(source, 'water', 2, metadata)
 Bridge.RemoveItem(source, 'water', 1)
 Bridge.GetItemCount(source, 'water')
 Bridge.HasItem(source, 'water', 2)
+Bridge.FindItemsByMetadata(source, 'broom', { punishment = true })   -- { slot, count, metadata }[]
+Bridge.RemoveItemsByMetadata(source, 'broom', { punishment = true }) -- removed count
+Bridge.GetSharedLook()                       -- { layout, accent } used by every bxnde UI
+Bridge.SetSharedLook({ layout = 'cyber', accent = 'rose' }, source) -- saves it for every bxnde script
 Bridge.RegisterUsableItem('water', function(source) end)   -- server; using the item calls the function (ESX / QBCore / Qbox)
 Bridge.CanCarryItem(source, 'water', 2)
 Bridge.GetItems()                            -- item list of the inventory
@@ -341,6 +359,7 @@ Server (`AddEventHandler`):
 ```lua
 AddEventHandler('bxnde-bridge:server:playerLoaded', function(src) end)
 AddEventHandler('bxnde-bridge:server:playerUnloaded', function(src) end)
+AddEventHandler('bxnde-bridge:server:lookChanged', function(look) end)   -- shared look saved (layout, accent)
 AddEventHandler('bxnde-bridge:server:jobUpdated', function(src, job) end)
 AddEventHandler('bxnde-bridge:server:dutyChanged', function(src, onDuty, job) end)
 AddEventHandler('bxnde-bridge:server:providersChanged', function(active) end)
