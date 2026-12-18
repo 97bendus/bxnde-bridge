@@ -4,7 +4,7 @@
 
 **One integration layer for every bxnde script — frameworks, inventories, UI and more, configured in game.**
 
-![version](https://img.shields.io/badge/version-0.21.1-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.22.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
@@ -162,6 +162,10 @@ Bridge.GetJobGrade(source)
 Bridge.IsOnDuty(source)
 Bridge.IsBoss(source)
 Bridge.IsDead(source)                        -- dead or downed (death state bags, ped health)
+Bridge.GetDiscordId(source)                  -- Discord id of the player, or nil
+Bridge.GetDiscordName(source)                -- Discord name (cached, see "Discord names"), or nil
+Bridge.GetDiscordNameByLicense(license)      -- Discord name of an offline player by license
+Bridge.GetDiscordNames({ license, ... })     -- { [license] = name } in one call
 Bridge.HasJob(source, 'police', 2)           -- job or list of jobs, minimum grade optional
 Bridge.SetJob(source, 'police', 0)
 Bridge.SetDuty(source, true)
@@ -394,6 +398,20 @@ AddEventHandler('bxnde-bridge:themeChanged', function(theme) end)   -- theme or 
 ```
 
 Type definitions for the Lua language server are in `types/`.
+
+
+## Discord names
+
+FiveM only knows the Discord id of a player. The name comes from, in this order:
+
+1. a database table of your server: **/bridgeconfig → General → Discord names** (table, id column,
+   name columns), e.g. the users table of your website. The database user of the server needs
+   `SELECT` on it.
+2. the Discord API, when a bot token is set in `server.cfg`: `set bxnde_discord_token "..."`
+   (never `setr`, the token must stay on the server)
+3. the `DiscordName` custom hook in `server/custom.lua`
+
+Names are kept in `bxnde_bridge_discord` for 24 hours, so offline players have a name too.
 
 ## Update check
 
