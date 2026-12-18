@@ -4,7 +4,7 @@
 
 **One integration layer for every bxnde script — frameworks, inventories, UI and more, configured in game.**
 
-![version](https://img.shields.io/badge/version-0.20.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.21.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
@@ -161,6 +161,7 @@ Bridge.GetJobName(source)
 Bridge.GetJobGrade(source)
 Bridge.IsOnDuty(source)
 Bridge.IsBoss(source)
+Bridge.IsDead(source)                        -- dead or downed (death state bags, ped health)
 Bridge.HasJob(source, 'police', 2)           -- job or list of jobs, minimum grade optional
 Bridge.SetJob(source, 'police', 0)
 Bridge.SetDuty(source, true)
@@ -254,6 +255,7 @@ Bridge.GetJobName()
 Bridge.GetJobGrade()
 Bridge.IsOnDuty()
 Bridge.IsBoss()
+Bridge.IsDead()                              -- dead or downed: do not open menus then
 Bridge.HasJob({ 'police', 'sheriff' }, 1)
 Bridge.GetMoney('cash')                      -- last synced value
 
@@ -290,7 +292,8 @@ Bridge.ShowPlacementPreview({ coords = vec3(x, y, z + 1.0), ground = vec3(x, y, 
 Bridge.HidePlacementPreview()
 
 -- Interaction guard: interaction points and player / vehicle targets do nothing while any script shows
--- key hints or a placement preview, for 0.7 s after it, and while a window has the NUI focus.
+-- key hints or a placement preview, for 0.7 s after it, while a window has the NUI focus and while the
+-- local player is dead or downed.
 Bridge.IsInteractionBlocked()                -- check it in your own key handling
 Bridge.PauseInteractions(1500)               -- keep every interaction quiet for 1.5 s
 
@@ -384,6 +387,7 @@ AddEventHandler('bxnde-bridge:client:playerLoaded', function(player) end)
 AddEventHandler('bxnde-bridge:client:playerUnloaded', function() end)
 AddEventHandler('bxnde-bridge:client:jobUpdated', function(job) end)
 AddEventHandler('bxnde-bridge:client:dutyChanged', function(onDuty, job) end)
+AddEventHandler('bxnde-bridge:client:deathChanged', function(dead) end)   -- died / revived: close your windows
 AddEventHandler('bxnde-bridge:client:providersChanged', function(active, old) end)
 AddEventHandler('bxnde-bridge:client:hudChanged', function(hidden) end)
 AddEventHandler('bxnde-bridge:themeChanged', function(theme) end)   -- theme or nil (reset)
