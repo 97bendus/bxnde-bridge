@@ -4,7 +4,7 @@
 
 **One integration layer for every bxnde script — frameworks, inventories, UI and more, configured in game.**
 
-![version](https://img.shields.io/badge/version-0.19.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.20.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
@@ -129,6 +129,17 @@ While any bxnde panel is open the HUD and the minimap are hidden.
 ## Permissions
 
 By default anyone with the `command` ACE can open the panel; this can be changed on the panel. The `bxnde-bridge.admin` ACE always has access. If you locked yourself out, run this in the server console: `bxnde-bridge:resetperms`
+
+## Security
+
+Every request from a client to the bridge (panel, player data, vehicle keys, dispatch, UI errors) is checked by the server before it runs (settings on the **Security** page of `/bridgeconfig`):
+
+- session token per player (`Callbacks.Emit` on the client sends it)
+- rate limit per player and smallest gap per request type (spam)
+- payload checks: types, size, nesting, numbers
+- wrong tokens and panel requests without permission are violations; they are logged to the console, fire `bxnde-bridge:server:violation` (src, kind, detail, count) and kick the player after a number of them (default 5 in 10 minutes)
+
+Every bxnde script ships the same layer (`server/security.lua`) with its own Security page.
 
 ## For developers
 
