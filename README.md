@@ -4,7 +4,7 @@
 
 **One integration layer for every bxnde script — frameworks, inventories, UI and more, configured in game.**
 
-![version](https://img.shields.io/badge/version-0.22.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.23.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
@@ -76,6 +76,7 @@ Shared integration layer for every bxnde script. bxnde scripts never call a fram
 | Skill check | **bxnde-interface**, lation_ui, wasabi_uikit, ox_lib, ps-ui |
 | Weather sync | qs-zoneweather, Renewed-Weathersync, cd_easytime, av_weather, qb-weathersync, vSync |
 | Dispatch | qs-police-creator, qs-dispatch, ps-dispatch, cd_dispatch3d, cd_dispatch, codem-dispatchv2, lb-tablet |
+| Robberies | qs-robberies-creator |
 | Factions (all sources together, read from their database) | bxnde-jobscreator, Jobs Creator (jaksam, `jobs_data`), Jobs Creator (Lunar Scripts), job creators with `qs_jobs_data`, qs-police-creator, qs-mechanic-creator, qs-restaurant-creator, qs-crime-creator |
 
 ### bxnde-interface
@@ -111,6 +112,7 @@ server/custom/framework/qs-core.lua    server/custom/framework/es_extended.lua .
 server/custom/inventory/...            server/custom/society/...
 server/custom/vehiclekeys/...          server/custom/notify/...
 server/custom/billing/...              server/custom/medical/...
+server/custom/robbery/...
 ```
 
 Edit one, or add a file for your own resource next to them (`RegisterProvider('notify', 'my-notify', { ... })`) and put its name at the front of the list in `server/custom.lua`. Everything else is escrowed.
@@ -184,6 +186,11 @@ Bridge.GetEmployees('police')                -- every employee, offline too
 -- Factions of the server: police, EMS, mechanics, restaurants, gangs... with places and vehicles
 Bridge.GetFactions()                         -- BridgeFaction[] { id, label, type, job, color, places = { {kind, label, x, y, z, h} }, vehicles, air }
 Bridge.GetFactions(true)                     -- skip the one minute cache
+-- Robberies (robbery creator, read from its database, 30 s cache)
+Bridge.GetRobberies(fresh?)                  -- BridgeRobbery[] { id, name, tier ('dara'|'normal'|'stealth'), family, level, items, rewards, money, police, cooldown, minigames, steps }
+Bridge.GetRobbery(id)                        -- one BridgeRobbery or nil
+Bridge.StartRobbery(src, id)                 -- ok, error: starts it through the creator's Tablet Start trigger
+Bridge.GetRobberyCooldowns(src)              -- { [robberyId] = seconds left } (creator cooldowns kept in the database)
 -- /bridgeconfig → Factions: every source auto / always / never, every faction hidden, renamed or retyped.
 -- Own source: server/custom/factions/<name>.lua with RegisterProvider('factions', name, { resources, tables, List }).
 
@@ -399,6 +406,24 @@ AddEventHandler('bxnde-bridge:themeChanged', function(theme) end)   -- theme or 
 
 Type definitions for the Lua language server are in `types/`.
 
+
+## Robberies (qs-robberies-creator)
+
+The `robbery` module reads the robberies of the creator and starts them, so robbery scripts (tablet,
+task panel, guides) work with any creator that has a provider. Each robbery comes back analysed: the
+tools and cards it checks, what it takes, what it gives, police, cooldown (minutes) and the task list.
+
+The creator needs a few open files from `extras/qs-robberies-creator/` (copy them into the creator):
+
+| File | What it does |
+|---|---|
+| `server/custom/nodes/bxnde_bridge.lua` | **Tablet Start** trigger (`Bridge.StartRobbery`) and a **Bridge notification** action |
+| `client/custom/targets/bxnde.lua` | Interaction points through the bridge (no markers, no drawn text). Set `Config.Target = 'bxnde'` |
+| `client/custom/progressbar/bxnde.lua` | Progress bars through the bridge. Set `Config.Progressbar = 'bxnde'` |
+| `client/custom/skillcheck/bxnde.lua` | Skill checks through the bridge. Set `Config.Skillcheck = 'bxnde'` |
+| `client/custom/notify/bxnde.lua` | Notifications of older node files through the bridge |
+
+Event: `bxnde-bridge:server:robberyStarted(src, id)` (server, local) after a start request was sent.
 
 ## Discord names
 
