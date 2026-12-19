@@ -4,7 +4,7 @@
 
 **One integration layer for every bxnde script — frameworks, inventories, UI and more, configured in game.**
 
-![version](https://img.shields.io/badge/version-0.25.0--beta-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.27.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
@@ -78,6 +78,7 @@ Shared integration layer for every bxnde script. bxnde scripts never call a fram
 | Dispatch | qs-police-creator, qs-dispatch, ps-dispatch, cd_dispatch3d, cd_dispatch, codem-dispatchv2, lb-tablet |
 | Robberies | qs-robberies-creator |
 | Anticheat | XeroShield, FiveGuard, ElectronAC, Icarus, FIREAC |
+| Licenses | qs-licensecreator, esx_license, qbx_core, qb-core, own table (`bxnde_bridge_licenses`) |
 | Factions (all sources together, read from their database) | bxnde-jobscreator, Jobs Creator (jaksam, `jobs_data`), Jobs Creator (Lunar Scripts), job creators with `qs_jobs_data`, qs-police-creator, qs-mechanic-creator, qs-restaurant-creator, qs-crime-creator |
 
 ### bxnde-interface
@@ -114,6 +115,7 @@ server/custom/inventory/...            server/custom/society/...
 server/custom/vehiclekeys/...          server/custom/notify/...
 server/custom/billing/...              server/custom/medical/...
 server/custom/robbery/...              server/custom/anticheat/...
+server/custom/licenses/...
 ```
 
 Edit one, or add a file for your own resource next to them (`RegisterProvider('notify', 'my-notify', { ... })`) and put its name at the front of the list in `server/custom.lua`. Everything else is escrowed.
@@ -237,11 +239,20 @@ Bridge.SetItemMetadata(source, slot, metadata)
 -- Vehicles
 Bridge.GiveVehicleKeys(source, plate, model)
 Bridge.RemoveVehicleKeys(source, plate, model)
+Bridge.AddOwnedVehicle(source, 'sultan', { garage = 'central' })   -- plate or nil; ESX / qs-core: owned_vehicles, QBCore / Qbox: player_vehicles
+Bridge.IsPlateTaken('AB12CDE')
 
 -- Anticheat (see "Anticheat")
 Bridge.AnticheatBypass(source, { 'noclip', 'vehicle' }, 8000, 'garage')   -- kinds, milliseconds, reason
 Bridge.AnticheatClear(source)
 Bridge.IsAnticheatBypassed(source, 'noclip')
+
+-- Licenses (qs-licensecreator, esx_license, QBCore / Qbox metadata, own table)
+Bridge.GiveLicense(source, 'driver_license')  -- ok, pending
+Bridge.HasLicense(source, 'driver_license')
+Bridge.RemoveLicense(source, 'driver_license')
+Bridge.GetLicenses(source)
+Bridge.GetLicenseTypes()                     -- { { name, label } }
 
 -- Billing and medical
 Bridge.SendBill(source, target, 'police', 'Speeding', 500)   -- false = no billing resource
@@ -329,6 +340,7 @@ Bridge.ApplyTheme(serverUi)                  -- server look with the personal th
 -- Other integrations
 Bridge.OpenWardrobe()
 Bridge.OpenJobOutfits()
+Bridge.ReloadSkin()                          -- loads the saved character look again (false: not supported by the wardrobe)
 Bridge.GiveVehicleKeys(vehicle)
 Bridge.RemoveVehicleKeys(vehicle)
 Bridge.SetFuel(vehicle, 100)
@@ -454,6 +466,26 @@ DeleteEntity(vehicle)
 - FiveGuard: `set bxnde_anticheat_fiveguard "folder"`. ElectronAC in a renamed folder: `set bxnde_anticheat_electron "folder"`.
 - Another anticheat: `Custom.AnticheatBypass` in `server/custom.lua`, or the local event
   `bxnde-bridge:server:anticheatBypass(src, kind, enabled, ms, reason)`.
+
+## Licenses
+
+Driving, flying, weapon and other licences of a character, wherever the server keeps them:
+
+```lua
+local ok, pending = Bridge.GiveLicense(source, 'driver_license')  -- pending: the licence follows later (photo first)
+Bridge.HasLicense(source, 'driver_license')   -- true / false
+Bridge.RemoveLicense(source, 'driver_license')
+Bridge.GetLicenses(source)                     -- { 'driver_license', 'weapon_license' }
+Bridge.GetLicenseTypes()                       -- { { name, label } } for pickers of settings panels
+```
+
+- The name is the licence type of the resource: template id of qs-licensecreator, `type` of esx_license,
+  metadata key of QBCore / Qbox (`driver`, `weapon`...).
+- Without a licence resource the bridge keeps them in its own table `bxnde_bridge_licenses`.
+- The licence list of the framework (ESX `user_licenses`, QBCore / Qbox metadata `licences`) is what police
+  tablets read. It has its own functions, next to the licence resource:
+  `GiveFrameworkLicense(src, name)`, `HasFrameworkLicense(src, name)`, `RemoveFrameworkLicense(src, name)`, `GetFrameworkLicenseTypes()`.
+- Events (server, local): `bxnde-bridge:server:licenseGiven(src, name, pending)`, `bxnde-bridge:server:licenseRemoved(src, name)`.
 
 ## Discord names
 
