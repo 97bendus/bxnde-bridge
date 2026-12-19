@@ -4,7 +4,7 @@
 
 **One integration layer for every bxnde script — frameworks, inventories, UI and more, configured in game.**
 
-![version](https://img.shields.io/badge/version-0.23.1-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.25.0--beta-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
@@ -77,6 +77,7 @@ Shared integration layer for every bxnde script. bxnde scripts never call a fram
 | Weather sync | qs-zoneweather, Renewed-Weathersync, cd_easytime, av_weather, qb-weathersync, vSync |
 | Dispatch | qs-police-creator, qs-dispatch, ps-dispatch, cd_dispatch3d, cd_dispatch, codem-dispatchv2, lb-tablet |
 | Robberies | qs-robberies-creator |
+| Anticheat | XeroShield, FiveGuard, ElectronAC, Icarus, FIREAC |
 | Factions (all sources together, read from their database) | bxnde-jobscreator, Jobs Creator (jaksam, `jobs_data`), Jobs Creator (Lunar Scripts), job creators with `qs_jobs_data`, qs-police-creator, qs-mechanic-creator, qs-restaurant-creator, qs-crime-creator |
 
 ### bxnde-interface
@@ -112,7 +113,7 @@ server/custom/framework/qs-core.lua    server/custom/framework/es_extended.lua .
 server/custom/inventory/...            server/custom/society/...
 server/custom/vehiclekeys/...          server/custom/notify/...
 server/custom/billing/...              server/custom/medical/...
-server/custom/robbery/...
+server/custom/robbery/...              server/custom/anticheat/...
 ```
 
 Edit one, or add a file for your own resource next to them (`RegisterProvider('notify', 'my-notify', { ... })`) and put its name at the front of the list in `server/custom.lua`. Everything else is escrowed.
@@ -186,6 +187,7 @@ Bridge.GetEmployees('police')                -- every employee, offline too
 -- Factions of the server: police, EMS, mechanics, restaurants, gangs... with places and vehicles
 Bridge.GetFactions()                         -- BridgeFaction[] { id, label, type, job, color, places = { {kind, label, x, y, z, h} }, vehicles, air }
 Bridge.GetFactions(true)                     -- skip the one minute cache
+Bridge.GetMemberships({ identifier, ... })   -- table<identifier, BridgeMembership[]> { id, type ('gang'|'restaurant'), label, rank, boss, color }
 -- Robberies (robbery creator, read from its database, 30 s cache)
 Bridge.GetRobberies(fresh?)                  -- BridgeRobbery[] { id, name, tier ('dara'|'normal'|'stealth'), family, level, items, rewards, money, police, cooldown, minigames, steps }
 Bridge.GetRobbery(id)                        -- one BridgeRobbery or nil
@@ -217,7 +219,7 @@ Bridge.FindItemsByMetadata(source, 'broom', { punishment = true })   -- { slot, 
 Bridge.RemoveItemsByMetadata(source, 'broom', { punishment = true }) -- removed count
 Bridge.GetSharedLook()                       -- { layout, accent } used by every bxnde UI
 Bridge.SetSharedLook({ layout = 'cyber', accent = 'rose' }, source) -- saves it for every bxnde script
-Bridge.RegisterUsableItem('water', function(source) end)   -- server; using the item calls the function (ESX / QBCore / Qbox)
+Bridge.RegisterUsableItem('water', function(source, item) end)   -- server; item = { name, slot, metadata } or nil
 Bridge.CanCarryItem(source, 'water', 2)
 Bridge.GetItems()                            -- item list of the inventory
 Bridge.OpenStash(source, 'my_stash', { label = 'Storage', slots = 50, weight = 100000 })
@@ -228,9 +230,18 @@ Bridge.Notify(source, 'Hello!', 'success', 5000, 'Title')
 Bridge.NotifyJob('police', 'Backup needed', 'warning', 5000, 'Dispatch', true)
 Bridge.NotifyAll('Restart in 5 minutes', 'info')
 
+-- Glovebox and item metadata (qs-inventory, ox_inventory, qb-inventory)
+Bridge.GetGloveboxItems(plate)               -- { { name, count, metadata } } or nil (not supported)
+Bridge.SetItemMetadata(source, slot, metadata)
+
 -- Vehicles
 Bridge.GiveVehicleKeys(source, plate, model)
 Bridge.RemoveVehicleKeys(source, plate, model)
+
+-- Anticheat (see "Anticheat")
+Bridge.AnticheatBypass(source, { 'noclip', 'vehicle' }, 8000, 'garage')   -- kinds, milliseconds, reason
+Bridge.AnticheatClear(source)
+Bridge.IsAnticheatBypassed(source, 'noclip')
 
 -- Billing and medical
 Bridge.SendBill(source, target, 'police', 'Speeding', 500)   -- false = no billing resource
@@ -424,6 +435,25 @@ The creator needs a few open files from `extras/qs-robberies-creator/` (copy the
 | `client/custom/notify/bxnde.lua` | Notifications of older node files through the bridge |
 
 Event: `bxnde-bridge:server:robberyStarted(src, id)` (server, local) after a start request was sent.
+
+## Anticheat
+
+Some things a script does look like cheating: putting a player in a car, deleting a car next to him, a
+teleport. `Bridge.AnticheatBypass` tells the anticheat to let it pass for a few seconds:
+
+```lua
+Bridge.AnticheatBypass(source, { 'noclip', 'vehicle' }, 8000, 'garage')
+Wait(250)                   -- the client side of the anticheat needs a moment
+DeleteEntity(vehicle)
+```
+
+- Kinds: `noclip`, `vehicle`, `teleport`, `invisible`, `freecam`. Another text goes to the anticheat as it is.
+- It ends by itself (10 seconds when no time is given, at most 10 minutes).
+- Server only. A client can never ask for it.
+- XeroShield is found by itself (its folder has a random name). To name the folder: `set bxnde_anticheat_xeroshield "folder"`.
+- FiveGuard: `set bxnde_anticheat_fiveguard "folder"`. ElectronAC in a renamed folder: `set bxnde_anticheat_electron "folder"`.
+- Another anticheat: `Custom.AnticheatBypass` in `server/custom.lua`, or the local event
+  `bxnde-bridge:server:anticheatBypass(src, kind, enabled, ms, reason)`.
 
 ## Discord names
 
