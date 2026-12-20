@@ -6,10 +6,18 @@
 - Pages can no longer stay empty when you switch between them very fast.
 - Small windows without a logo do not show the same icon twice in the header.
 
+### Files
+- `CHANGELOG.md`, `fxmanifest.lua`
+- `web/*`
+
 ## [0.27.1] - 2026-12-20
 
 ### Fixed
 - `AddOwnedVehicle`: the car was not saved when a garage was given and the table has a generated column (qs-advancedgarages `parking`).
+
+### Files
+- `CHANGELOG.md`, `fxmanifest.lua`
+- `server/modules/vehicles.lua`
 
 ## [0.27.0] - 2026-12-20
 
@@ -18,6 +26,12 @@
 - New server export `IsPlateTaken(plate)`.
 - New client export `ReloadSkin()`. It loads the saved look of the character again (qs-appearance, illenium-appearance).
 - New event: `bxnde-bridge:server:vehicleAdded`.
+
+### Files
+- `CHANGELOG.md`, `README.md`, `fxmanifest.lua`
+- `client/custom/clothing/illenium-appearance.lua`, `client/custom/clothing/none.lua`, `client/custom/clothing/qs-appearance.lua`
+- `client/main.lua`
+- `server/modules/vehicles.lua` (new)
 
 ## [0.26.0-beta] - 2026-12-19
 
@@ -28,6 +42,13 @@
 - New server exports for the licence list of the framework (read by police tablets): `GiveFrameworkLicense`, `HasFrameworkLicense`, `RemoveFrameworkLicense`, `GetFrameworkLicenseTypes`.
 - New events: `bxnde-bridge:server:licenseGiven`, `bxnde-bridge:server:licenseRemoved`.
 
+### Files
+- `CHANGELOG.md`, `README.md`, `fxmanifest.lua`
+- `locales/*.json`
+- `server/custom/licenses/es_extended.lua` (new), `server/custom/licenses/esx_license.lua` (new), `server/custom/licenses/none.lua` (new), `server/custom/licenses/qb-core.lua` (new), `server/custom/licenses/qbx_core.lua` (new), `server/custom/licenses/qs-licensecreator.lua` (new)
+- `server/modules/licenses.lua` (new)
+- `shared/defaults.lua`
+
 ## [0.25.0-beta] - 2026-12-19
 
 ### Added
@@ -37,6 +58,17 @@
 - `RegisterUsableItem`: the function now also gets the used item (`name`, `slot`, `metadata`).
 - New server exports: `GetGloveboxItems(plate)` and `SetItemMetadata(src, slot, metadata)` for qs-inventory, ox_inventory and qb-inventory.
 
+### Files
+- `CHANGELOG.md`, `README.md`, `fxmanifest.lua`
+- `locales/*.json`
+- `server/custom.lua`
+- `server/custom/anticheat/ElectronAC.lua` (new), `server/custom/anticheat/FIREAC.lua` (new), `server/custom/anticheat/Icarus.lua` (new), `server/custom/anticheat/fiveguard.lua` (new), `server/custom/anticheat/none.lua` (new), `server/custom/anticheat/xeroshield.lua` (new)
+- `server/custom/framework/es_extended.lua`, `server/custom/framework/qb-core.lua`, `server/custom/framework/qbx_core.lua`, `server/custom/framework/qs-core.lua`
+- `server/custom/inventory/ox_inventory.lua`, `server/custom/inventory/qb-inventory.lua`, `server/custom/inventory/qs-inventory.lua`
+- `server/main.lua`
+- `server/modules/anticheat.lua` (new)
+- `shared/defaults.lua`, `shared/utils.lua`
+
 ## [0.24.0-beta] - 2026-12-19
 
 ### Added
@@ -44,6 +76,13 @@
 
 ### Changed
 - Robbery creator skill check: slower, more time for every difficulty.
+
+### Files
+- `CHANGELOG.md`, `README.md`, `fxmanifest.lua`
+- `extras/qs-robberies-creator/client/custom/skillcheck/bxnde.lua`
+- `server/custom/factions/qs-crime-creator.lua`, `server/custom/factions/qs-restaurant-creator.lua`
+- `server/modules/factions.lua`
+- `types/*.lua`
 
 ## [0.23.2-beta] - 2026-12-18
 
@@ -53,10 +92,18 @@
 - Client performance: the interaction key is a key mapping (`+bxnde_interact`, default E, players can rebind it) instead of a key check every frame. The distance check runs every 200 ms near a point and up to every 1.5 s far away; every frame only for the native provider while a marker is drawn.
 - Client performance: the death watch gets the death keys of the player state bag by change handlers and checks the natives once a second (was every 500 ms). The wasabi ambulance check only runs while that resource is started.
 
+### Files
+- `CHANGELOG.md`, `fxmanifest.lua`, `.github/workflows/release.yml`
+- `client/custom/interact/native.lua`, `client/modules/interact.lua`
+
 ## [0.23.1] - 2026-12-18
 
 ### Fixed
 - qs-core: usable items could not be registered (`RegisterUsableItem` was missing), so items like the robbery tablet did nothing when used.
+
+### Files
+- `CHANGELOG.md`, `fxmanifest.lua`
+- `server/custom/framework/qs-core.lua`
 
 ## [0.23.0] - 2026-12-18
 
@@ -65,16 +112,45 @@
 - Exports: `GetRobberies(fresh)`, `GetRobbery(id)`, `StartRobbery(source, id)`, `GetRobberyCooldowns(source)`. Local event `bxnde-bridge:server:robberyStarted`.
 - Robbery creator extras (`extras/qs-robberies-creator`): Tablet start trigger, notify node through the bridge, and target, progress bar, skill check and notify files that use the bridge (no markers, no 3D texts).
 
+### Files
+- `CHANGELOG.md`
+- `README.md`
+- `extras/qs-robberies-creator/*` (new)
+- `fxmanifest.lua`
+- `locales/*.json`
+- `server/custom/robbery/none.lua` (new)
+- `server/custom/robbery/qs-robberies-creator.lua` (new)
+- `server/modules/robbery.lua` (new)
+- `shared/defaults.lua`
+- `types/bridge.lua`
+
 ## [0.22.0] - 2026-12-18
 
 ### Added
 - Discord names: `Bridge.GetDiscordId(source)`, `Bridge.GetDiscordName(source)`, `Bridge.GetDiscordNameByLicense(license)` and `Bridge.GetDiscordNames(licenses)`. The name comes from a database table of the server (e.g. the users of a website), then from the Discord API when a bot token is set (`set bxnde_discord_token`), then from the `DiscordName` custom hook. Names are kept for 24 hours in `bxnde_bridge_discord`, so offline players have one too.
 - New settings: /bridgeconfig → General → Discord names (table, id column, name columns).
 
+### Files
+- `CHANGELOG.md`
+- `fxmanifest.lua`
+- `locales/*.json`
+- `README.md`
+- `server/custom.lua`
+- `server/modules/discord.lua` (new)
+- `server/modules/settings.lua`
+- `shared/defaults.lua`
+- `web/*`
+
 ## [0.21.1] - 2026-12-18
 
 ### Fixed
 - `Bridge.IsDead` missed the death state of qs-medical-creator, which stores the down state as a name (`'dead'`, `'lastStand'`) instead of true: dead players could still open menus. Every non-false value of the death state now counts.
+
+### Files
+- `CHANGELOG.md`
+- `client/modules/interact.lua`
+- `fxmanifest.lua`
+- `server/main.lua`
 
 ## [0.21.0] - 2026-12-18
 
@@ -85,11 +161,41 @@
 ### Changed
 - Interaction points and player / vehicle targets do nothing while the player is dead or downed.
 
+### Files
+- `CHANGELOG.md`
+- `client/custom.lua`
+- `client/main.lua`
+- `client/modules/interact.lua`
+- `fxmanifest.lua`
+- `README.md`
+- `server/custom.lua`
+- `server/main.lua`
+
 ## [0.20.0] - 2026-12-18
 
 ### Added
 - Server side security with its own settings page (Security): session token on every request, rate limit and spam protection, payload checks; panel requests without permission are violations. Violations are logged, fire `bxnde-bridge:server:violation` and kick after a number of them.
 - Shared UI blocks of every bxnde script (`ui/access.tsx`): permission editor with one rule per action (ACE, groups, jobs) and the Security page.
+
+### Files
+- `CHANGELOG.md`
+- `README.md`
+- `client/custom/dispatch/lb-tablet.lua`
+- `client/custom/vehiclekeys/jg-vehiclekeys.lua`
+- `client/custom/vehiclekeys/qb-vehiclekeys.lua`
+- `client/custom/vehiclekeys/wasabi_carlock.lua`
+- `client/modules/panel.lua`
+- `client/modules/state.lua`
+- `fxmanifest.lua`
+- `locales/*.json`
+- `server/main.lua`
+- `server/modules/misc.lua`
+- `server/modules/panel.lua`
+- `server/modules/settings.lua`
+- `server/security.lua`
+- `shared/defaults.lua`
+- `shared/utils.lua`
+- `web/*`
 
 ## [0.19.0] - 2026-12-18
 
@@ -103,10 +209,32 @@
 ### Fixed
 - After saving the look, the player who saved it loses their personal theme, so every window shows what was saved.
 
+### Files
+- `CHANGELOG.md`
+- `fxmanifest.lua`
+- `README.md`
+- `client/modules/theme.lua`
+- `server/main.lua`
+- `server/modules/inventory.lua`
+- `server/modules/look.lua` (new)
+- `server/modules/panel.lua`
+- `server/modules/settings.lua`
+- `server/custom/inventory/ox_inventory.lua`
+- `server/custom/inventory/qb-inventory.lua`
+- `server/custom/inventory/qs-inventory.lua`
+- `server/custom/inventory/*`
+- `web/*`
+
 ## [0.18.1] - 2026-12-16
 
 ### Added
 - Update check: a few seconds after start the server console shows if a newer version is out, with the changes you are missing and the download link. Only the resource name and the running version are sent. `set bxnde_versioncheck 0` turns it off.
+
+### Files
+- `CHANGELOG.md`
+- `fxmanifest.lua`
+- `README.md`
+- `server/modules/version.lua` (new)
 
 ## [0.18.0] - 2026-12-16
 
@@ -116,6 +244,18 @@
 ### Changed
 - Hungarian texts: progress bar, skill check and text UI names are now in Hungarian.
 
+### Files
+- `CHANGELOG.md`
+- `README.md`
+- `fxmanifest.lua`
+- `locales/*`
+- `server/custom/framework/es_extended.lua`
+- `server/custom/framework/qb-core.lua`
+- `server/custom/framework/qbx_core.lua`
+- `server/custom/framework/qs-core.lua`
+- `server/main.lua`
+- `server/modules/framework.lua`
+
 ## [0.17.1] - 2026-12-16
 
 ### Fixed
@@ -123,21 +263,46 @@
 - qs-core: after a job is registered or removed, the es_extended compatibility resource gets the new job list.
 - ESX: group check is case insensitive.
 
+### Files
+- `CHANGELOG.md`
+- `fxmanifest.lua`
+- `server/custom/framework/es_extended.lua`
+- `server/custom/framework/qs-core.lua`
+
 ## [0.17.0] - 2026-12-15
 
 ### Added
 - `Bridge.RegisterUsableItem(item, cb)` (server): using the item calls `cb(source)`. Works with ESX, QBCore and Qbox (and the inventories that follow them, like qs-inventory and ox_inventory).
+
+### Files
+- `CHANGELOG.md`
+- `README.md`
+- `fxmanifest.lua`
+- `server/main.lua`
+- `server/custom/framework/es_extended.lua`
+- `server/custom/framework/qb-core.lua`
+- `server/custom/framework/qbx_core.lua`
 
 ## [0.16.2] - 2026-12-15
 
 ### Fixed
 - ESX: character and player data no longer fail while the inventory that holds the money accounts is stopped or restarting. Money shows 0 for that short time instead of an error on every call.
 
+### Files
+- `CHANGELOG.md`
+- `fxmanifest.lua`
+- `server/custom/framework/es_extended.lua`
+
 ## [0.16.1] - 2026-12-14
 
 ### Fixed
 - Opening another page in a panel now always starts at the top of the page, so you do not have to scroll back up.
 - Long side menus fade out at the bottom when more items are below. The fade goes away when everything fits.
+
+### Files
+- `CHANGELOG.md`
+- `fxmanifest.lua`
+- `web/*`
 
 ## [0.16.0] - 2026-12-14
 
@@ -151,6 +316,41 @@
 ### Fixed
 - The tutorial no longer opens when it is turned off.
 
+### Files
+- `CHANGELOG.md`
+- `README.md`
+- `fxmanifest.lua`
+- `locales/ar.json`
+- `locales/cs.json`
+- `locales/de.json`
+- `locales/en.json`
+- `locales/es.json`
+- `locales/fr.json`
+- `locales/hu.json`
+- `locales/it.json`
+- `locales/nl.json`
+- `locales/pl.json`
+- `locales/pt.json`
+- `locales/ro.json`
+- `locales/ru.json`
+- `locales/sv.json`
+- `locales/tr.json`
+- `server/custom/factions/bxnde-jobscreator.lua` (new)
+- `server/custom/factions/framework.lua` (deleted)
+- `server/custom/factions/jobs_creator.lua` (new)
+- `server/custom/factions/lunar_jobscreator.lua` (new)
+- `server/custom/factions/qs-crime-creator.lua`
+- `server/custom/factions/qs-jobcreator.lua` (new)
+- `server/custom/factions/qs-mechanic-creator.lua`
+- `server/custom/factions/qs-police-creator.lua`
+- `server/custom/factions/qs-restaurant-creator.lua`
+- `server/modules/factions.lua`
+- `server/modules/panel.lua`
+- `server/modules/settings.lua`
+- `shared/defaults.lua`
+- `types/bridge.lua`
+- `web/*`
+
 ## [0.15.0] - 2026-12-14
 
 ### Added
@@ -161,6 +361,38 @@
 
 ### Changed
 - Sounds and volume are kept correctly when you save the panel.
+
+### Files
+- `CHANGELOG.md`
+- `README.md`
+- `client/modules/theme.lua`
+- `fxmanifest.lua`
+- `locales/ar.json`
+- `locales/cs.json`
+- `locales/de.json`
+- `locales/en.json`
+- `locales/es.json`
+- `locales/fr.json`
+- `locales/hu.json`
+- `locales/it.json`
+- `locales/nl.json`
+- `locales/pl.json`
+- `locales/pt.json`
+- `locales/ro.json`
+- `locales/ru.json`
+- `locales/sv.json`
+- `locales/tr.json`
+- `server/custom/factions/framework.lua` (new)
+- `server/custom/factions/qs-crime-creator.lua` (new)
+- `server/custom/factions/qs-mechanic-creator.lua` (new)
+- `server/custom/factions/qs-police-creator.lua` (new)
+- `server/custom/factions/qs-restaurant-creator.lua` (new)
+- `server/modules/factions.lua` (new)
+- `server/modules/panel.lua`
+- `server/modules/settings.lua`
+- `shared/defaults.lua`
+- `types/bridge.lua`
+- `web/*`
 
 ## [0.14.0] - 2026-12-13
 
@@ -192,6 +424,145 @@
 - The automatic detection only changes on servers that run one of the new resources. You can still pick any provider by hand in `/bridgeconfig`.
 - Some resources have no export for every function. Then the bridge uses its own fallback: wasabi_ambulance and ak47_ambulancejob heal with the native heal, rprogress cannot be cancelled, a lunar_bridge point is only turned off when it is removed, codem-inventory has no stash export, and some key scripts (xd_locksystem, ti_vehicleKeys, vehicles_keys, F_RealCarKeysSystem, okokVehicleKeys) cannot take keys back.
 
+### Files
+- `README.md`
+- `client/custom/alert/lation_ui.lua` (new)
+- `client/custom/clothing/0r-clothingv2.lua` (new)
+- `client/custom/clothing/17mov_CharacterSystem.lua` (new)
+- `client/custom/clothing/ak47_clothing.lua` (new)
+- `client/custom/clothing/bl_appearance.lua` (new)
+- `client/custom/clothing/codem-appearance.lua` (new)
+- `client/custom/clothing/esx_skin.lua` (new)
+- `client/custom/clothing/origen_clothing.lua` (new)
+- `client/custom/clothing/p_appearance.lua` (new)
+- `client/custom/clothing/qb-clothing.lua` (new)
+- `client/custom/clothing/raid_clothes.lua` (new)
+- `client/custom/clothing/rcore_clothing.lua` (new)
+- `client/custom/clothing/sleek-clothestore.lua` (new)
+- `client/custom/clothing/tgiann-clothing.lua` (new)
+- `client/custom/context/lation_ui.lua` (new)
+- `client/custom/context/qb-menu.lua` (new)
+- `client/custom/context/wasabi_uikit.lua` (new)
+- `client/custom/dispatch/cd_dispatch.lua` (new)
+- `client/custom/dispatch/codem-dispatchv2.lua` (new)
+- `client/custom/dispatch/lb-tablet.lua` (new)
+- `client/custom/dispatch/none.lua` (new)
+- `client/custom/dispatch/ps-dispatch.lua` (new)
+- `client/custom/dispatch/qs-dispatch.lua` (new)
+- `client/custom/dispatch/qs-police-creator.lua` (new)
+- `client/custom/fuel/BigDaddy-Fuel.lua` (new)
+- `client/custom/fuel/codem-xfuelv2.lua` (new)
+- `client/custom/fuel/esx-sna-fuel.lua` (new)
+- `client/custom/fuel/lc_fuel.lua` (new)
+- `client/custom/fuel/lj-fuel.lua` (new)
+- `client/custom/fuel/okokGasStation.lua` (new)
+- `client/custom/fuel/ps-fuel.lua` (new)
+- `client/custom/fuel/ti_fuel.lua` (new)
+- `client/custom/hud/17mov_Hud.lua` (new)
+- `client/custom/hud/jg-hud.lua` (new)
+- `client/custom/input/lation_ui.lua` (new)
+- `client/custom/input/qb-input.lua` (new)
+- `client/custom/input/wasabi_uikit.lua` (new)
+- `client/custom/interact/lunar_bridge.lua` (new)
+- `client/custom/interact/qtarget.lua` (new)
+- `client/custom/interact/sleepless_interact.lua` (new)
+- `client/custom/notify/17mov_Hud.lua` (new)
+- `client/custom/notify/brutal_notify.lua` (new)
+- `client/custom/notify/esx_notify.lua` (new)
+- `client/custom/notify/lation_ui.lua` (new)
+- `client/custom/notify/mythic_notify.lua` (new)
+- `client/custom/notify/okokNotify.lua` (new)
+- `client/custom/notify/ps-ui.lua` (new)
+- `client/custom/notify/wasabi_notify.lua` (new)
+- `client/custom/notify/wasabi_uikit.lua` (new)
+- `client/custom/progress/esx_progressbar.lua` (new)
+- `client/custom/progress/lation_ui.lua` (new)
+- `client/custom/progress/mythic_progbar.lua` (new)
+- `client/custom/progress/progressbar.lua` (new)
+- `client/custom/progress/rprogress.lua` (new)
+- `client/custom/progress/wasabi_uikit.lua` (new)
+- `client/custom/radial/lation_ui.lua` (new)
+- `client/custom/radial/qb-radialmenu.lua` (new)
+- `client/custom/radial/wasabi_uikit.lua` (new)
+- `client/custom/screenshot/screencapture.lua` (new)
+- `client/custom/skillcheck/lation_ui.lua` (new)
+- `client/custom/skillcheck/ps-ui.lua` (new)
+- `client/custom/skillcheck/wasabi_uikit.lua` (new)
+- `client/custom/target/qtarget.lua` (new)
+- `client/custom/target/sleepless_interact.lua` (new)
+- `client/custom/textui/17mov_Hud.lua` (new)
+- `client/custom/textui/brutal_textui.lua` (new)
+- `client/custom/textui/cd_drawtextui.lua` (new)
+- `client/custom/textui/esx_textui.lua` (new)
+- `client/custom/textui/jg-textui.lua` (new)
+- `client/custom/textui/lation_ui.lua` (new)
+- `client/custom/textui/ps-ui.lua` (new)
+- `client/custom/textui/wasabi_uikit.lua` (new)
+- `client/custom/vehiclekeys/F_RealCarKeysSystem.lua` (new)
+- `client/custom/vehiclekeys/MrNewbVehicleKeys.lua` (new)
+- `client/custom/vehiclekeys/brutal_keys.lua` (new)
+- `client/custom/vehiclekeys/cd_garage.lua` (new)
+- `client/custom/vehiclekeys/jc_vehiclekeys.lua` (new)
+- `client/custom/vehiclekeys/jg-vehiclekeys.lua` (new)
+- `client/custom/vehiclekeys/okokVehicleKeys.lua` (new)
+- `client/custom/vehiclekeys/ti_vehicleKeys.lua` (new)
+- `client/custom/vehiclekeys/vehicles_keys.lua` (new)
+- `client/custom/vehiclekeys/wasabi_carlock.lua` (new)
+- `client/custom/vehiclekeys/xd_locksystem.lua` (new)
+- `client/custom/weather/Renewed-Weathersync.lua` (new)
+- `client/custom/weather/av_weather.lua` (new)
+- `client/custom/weather/cd_easytime.lua` (new)
+- `client/custom/weather/none.lua` (new)
+- `client/custom/weather/qb-weathersync.lua` (new)
+- `client/custom/weather/qs-zoneweather.lua` (new)
+- `client/custom/weather/vSync.lua` (new)
+- `client/main.lua`
+- `fxmanifest.lua`
+- `locales/ar.json`
+- `locales/cs.json`
+- `locales/de.json`
+- `locales/en.json`
+- `locales/es.json`
+- `locales/fr.json`
+- `locales/hu.json`
+- `locales/it.json`
+- `locales/nl.json`
+- `locales/pl.json`
+- `locales/pt.json`
+- `locales/ro.json`
+- `locales/ru.json`
+- `locales/sv.json`
+- `locales/tr.json`
+- `server/custom/billing/av_banking.lua` (new)
+- `server/custom/billing/codem-billing.lua` (new)
+- `server/custom/billing/esx_billing.lua` (new)
+- `server/custom/billing/loaf_billing.lua` (new)
+- `server/custom/billing/okokBilling.lua` (new)
+- `server/custom/billing/wasabi_billing.lua` (new)
+- `server/custom/dispatch/cd_dispatch.lua` (new)
+- `server/custom/dispatch/lb-tablet.lua` (new)
+- `server/custom/dispatch/none.lua` (new)
+- `server/custom/inventory/ak47_inventory.lua` (new)
+- `server/custom/inventory/codem-inventory.lua` (new)
+- `server/custom/inventory/core_inventory.lua` (new)
+- `server/custom/inventory/origen_inventory.lua` (new)
+- `server/custom/inventory/tgiann-inventory.lua` (new)
+- `server/custom/medical/ak47_ambulancejob.lua` (new)
+- `server/custom/medical/ars_ambulancejob.lua` (new)
+- `server/custom/medical/qbx_medical.lua` (new)
+- `server/custom/medical/wasabi_ambulance.lua` (new)
+- `server/custom/medical/wasabi_ambulance_v2.lua` (new)
+- `server/custom/society/Renewed-Banking.lua` (new)
+- `server/custom/society/av_banking.lua` (new)
+- `server/custom/society/codem-supreme-banking.lua` (new)
+- `server/custom/society/okokBanking.lua` (new)
+- `server/custom/society/wasabi_banking.lua` (new)
+- `server/custom/vehiclekeys/jg-vehiclekeys.lua` (new)
+- `server/custom/vehiclekeys/wasabi_carlock.lua` (new)
+- `server/modules/misc.lua`
+- `shared/defaults.lua`
+- `types/bridge.lua`
+
 ## [0.13.1] - 2026-12-12
 
 ### Fixed
@@ -199,6 +570,13 @@
 
 ### Added
 - `IsInteractionBlocked()` and `PauseInteractions(ms)`: scripts with their own key handling can use the same guard.
+
+### Files
+- `README.md`
+- `client/custom/interact/native.lua`
+- `client/main.lua`
+- `client/modules/interact.lua`
+- `fxmanifest.lua`
 
 ## [0.13.0] - 2026-12-12
 
@@ -211,6 +589,23 @@
 ### Fixed
 - The loading spinner is now always in the middle of the content area, on every page and every layout.
 
+### Files
+- `README.md`
+- `client/custom/*/bxnde-interface.lua` (new, replaces bxnde.lua)
+- `client/main.lua`
+- `client/modules/interact.lua`
+- `client/modules/interface.lua` (new)
+- `client/modules/keys.lua` (removed)
+- `client/modules/menus.lua` (removed)
+- `client/modules/panel.lua`
+- `client/modules/preview.lua` (removed)
+- `client/modules/widgets.lua` (removed)
+- `fxmanifest.lua`
+- `server/modules/settings.lua`
+- `shared/defaults.lua`
+- `shared/utils.lua`
+- `web/*`
+
 ## [0.12.1] - 2026-12-12
 
 ### Added
@@ -219,10 +614,24 @@
 ### Fixed
 - Confirming a placement or aiming mode with E also opened the interaction point next to the player. Interaction points are hidden and do not react while any resource shows key hints or a placement preview, and for 0.7 s after it ends.
 
+### Files
+- `client/modules/interact.lua`
+- `client/modules/keys.lua`
+- `client/modules/preview.lua`
+- `client/modules/widgets.lua`
+- `fxmanifest.lua`
+- `web/*`
+
 ## [0.12.0] - 2026-12-12
 
 ### Added
 - `ShowPlacementPreview` / `HidePlacementPreview`: a bxnde card floating at the place being chosen, with a perspective ring on the ground, a facing arrow and a beam to the card; red when the place is not allowed. Replaces GTA markers in placement modes.
+
+### Files
+- `README.md`
+- `client/modules/preview.lua` (new)
+- `fxmanifest.lua`
+- `web/*`
 
 ## [0.11.2] - 2026-12-12
 
@@ -231,6 +640,12 @@
 
 ### Added
 - Script errors of the bridge NUI are written to the server log (at most 20 per player), so a broken widget can be found without the F8 console.
+
+### Files
+- `client/modules/widgets.lua`
+- `fxmanifest.lua`
+- `server/modules/settings.lua`
+- `web/*`
 
 ## [0.11.1] - 2026-12-12
 
@@ -241,6 +656,12 @@
 - A menu or dialog whose window is already closed gives the focus back by itself instead of leaving the player stuck with the cursor in the middle of the screen.
 - The built-in context menu, alert, input dialog, radial menu and skill check did not open in game ("attempt to call a nil value (field 'ShowContext')"): loading the client modules reset the shared widget table.
 - Notifications printed an "Invalid keyframe value for property filter" warning when their entry animation overshot.
+
+### Files
+- `client/modules/menus.lua`
+- `client/modules/widgets.lua`
+- `fxmanifest.lua`
+- `web/*`
 
 ## [0.11.0] - 2026-12-12
 
@@ -256,6 +677,48 @@
 ### Changed
 - The Integrations page shows the built-in provider as "bxnde · built-in bxnde UI" and does not count it as a running resource.
 
+### Files
+- `README.md`
+- `client/custom/alert/bxnde.lua` (new)
+- `client/custom/alert/ox_lib.lua` (new)
+- `client/custom/context/bxnde.lua` (new)
+- `client/custom/context/ox_lib.lua` (new)
+- `client/custom/input/bxnde.lua` (new)
+- `client/custom/input/ox_lib.lua` (new)
+- `client/custom/interact/bxnde.lua` (new)
+- `client/custom/notify/bxnde.lua` (new)
+- `client/custom/progress/bxnde.lua` (new)
+- `client/custom/radial/bxnde.lua` (new)
+- `client/custom/radial/ox_lib.lua`
+- `client/custom/skillcheck/bxnde.lua` (new)
+- `client/custom/skillcheck/ox_lib.lua` (new)
+- `client/custom/textui/bxnde.lua` (new)
+- `client/main.lua`
+- `client/modules/menus.lua` (new)
+- `client/modules/panel.lua`
+- `client/modules/theme.lua`
+- `client/modules/widgets.lua` (new)
+- `fxmanifest.lua`
+- `locales/ar.json`
+- `locales/cs.json`
+- `locales/de.json`
+- `locales/en.json`
+- `locales/es.json`
+- `locales/fr.json`
+- `locales/hu.json`
+- `locales/it.json`
+- `locales/nl.json`
+- `locales/pl.json`
+- `locales/pt.json`
+- `locales/ro.json`
+- `locales/ru.json`
+- `locales/sv.json`
+- `locales/tr.json`
+- `server/modules/settings.lua`
+- `shared/defaults.lua`
+- `shared/utils.lua`
+- `web/*`
+
 ## [0.10.0] - 2026-12-12
 
 ### Added
@@ -265,6 +728,15 @@
 ### Fixed
 - Windows of every bxnde UI no longer catch clicks or the Escape key while they close.
 - NUI requests never leave a window waiting: a failed or slow request ends with an empty answer after a timeout.
+
+### Files
+- `README.md`
+- `client/modules/keys.lua` (new)
+- `client/modules/state.lua`
+- `client/modules/theme.lua`
+- `fxmanifest.lua`
+- `server/modules/settings.lua`
+- `web/*`
 
 ## [0.9.0] - 2026-12-12
 
@@ -283,6 +755,47 @@
 - The label of a select with a description overlapped its value.
 - A missing key of a language falls back to the English text instead of showing the raw key.
 
+### Files
+- `client/custom/medical/native.lua` (new)
+- `client/custom/radial/none.lua` (new)
+- `client/custom/radial/ox_lib.lua` (new)
+- `client/custom/radial/qs-radialmenu.lua` (new)
+- `client/custom/target/none.lua` (new)
+- `client/custom/target/ox_target.lua` (new)
+- `client/custom/target/qb-target.lua` (new)
+- `client/main.lua`
+- `fxmanifest.lua`
+- `locales/ar.json` (new)
+- `locales/cs.json` (new)
+- `locales/de.json` (new)
+- `locales/en.json`
+- `locales/es.json` (new)
+- `locales/fr.json` (new)
+- `locales/hu.json`
+- `locales/it.json` (new)
+- `locales/nl.json` (new)
+- `locales/pl.json` (new)
+- `locales/pt.json` (new)
+- `locales/ro.json` (new)
+- `locales/ru.json` (new)
+- `locales/sv.json` (new)
+- `locales/tr.json` (new)
+- `README.md`
+- `server/custom/billing/none.lua` (new)
+- `server/custom/billing/qs-billing.lua` (new)
+- `server/custom/inventory/ox_inventory.lua`
+- `server/custom/inventory/qb-inventory.lua`
+- `server/custom/inventory/qs-inventory.lua`
+- `server/custom/medical/esx_ambulancejob.lua` (new)
+- `server/custom/medical/native.lua` (new)
+- `server/custom/medical/qb-ambulancejob.lua` (new)
+- `server/custom/medical/qs-medical-creator.lua` (new)
+- `server/main.lua`
+- `server/modules/panel.lua`
+- `shared/defaults.lua`
+- `shared/utils.lua`
+- `web/*`
+
 ## [0.8.1] - 2026-12-12
 
 ### Changed
@@ -290,6 +803,12 @@
 - Every page first shows the loader and plays its entrance animation only after the page and its data are fully loaded (minimum loader time so it never flickers).
 - Glossy buttons look the same at every size; disabled buttons are plain grey instead of a faded glow; danger buttons use a calmer red.
 - Integrations page: the raw module key under each name is replaced by a short description.
+
+### Files
+- `fxmanifest.lua`
+- `locales/en.json`
+- `locales/hu.json`
+- `web/*`
 
 ## [0.8.0] - 2026-12-12
 
@@ -302,6 +821,79 @@
 ### Changed
 - The resource is escrowed. Every integration is its own open file: `client/custom/<module>/<resource>.lua` and `server/custom/<module>/<resource>.lua` (for example `client/custom/notify/ox_lib.lua`). `init.lua`, `types/` and the locales stay open as well.
 - Settings table renamed to `bxnde_bridge_settings`; the row of the old shared `bxnde_settings` table is moved on start (the old table is dropped once empty).
+
+### Files
+- `README.md`
+- `client/custom.lua`
+- `client/custom/clothing/illenium-appearance.lua` (new)
+- `client/custom/clothing/none.lua` (new)
+- `client/custom/clothing/qs-appearance.lua` (new)
+- `client/custom/fuel/LegacyFuel.lua` (new)
+- `client/custom/fuel/cdn-fuel.lua` (new)
+- `client/custom/fuel/none.lua` (new)
+- `client/custom/fuel/ox_fuel.lua` (new)
+- `client/custom/fuel/qs-fuelstations.lua` (new)
+- `client/custom/hud/native.lua` (new)
+- `client/custom/hud/qs-interface.lua` (new)
+- `client/custom/interact/native.lua` (new)
+- `client/custom/interact/ox_target.lua` (new)
+- `client/custom/interact/qb-target.lua` (new)
+- `client/custom/interact/qs-textui.lua` (new)
+- `client/custom/notify/es_extended.lua` (new)
+- `client/custom/notify/native.lua` (new)
+- `client/custom/notify/ox_lib.lua` (new)
+- `client/custom/notify/qb-core.lua` (new)
+- `client/custom/notify/qs-core.lua` (new)
+- `client/custom/notify/qs-interface.lua` (new)
+- `client/custom/progress/native.lua` (new)
+- `client/custom/progress/ox_lib.lua` (new)
+- `client/custom/progress/qs-core.lua` (new)
+- `client/custom/progress/qs-interface.lua` (new)
+- `client/custom/screenshot/none.lua` (new)
+- `client/custom/screenshot/screenshot-basic.lua` (new)
+- `client/custom/textui/native.lua` (new)
+- `client/custom/textui/ox_lib.lua` (new)
+- `client/custom/textui/qs-textui.lua` (new)
+- `client/custom/vehiclekeys/none.lua` (new)
+- `client/custom/vehiclekeys/qb-vehiclekeys.lua` (new)
+- `client/custom/vehiclekeys/qs-vehiclekeys.lua` (new)
+- `client/main.lua`
+- `client/modules/hud.lua`
+- `client/modules/interact.lua`
+- `client/modules/misc.lua`
+- `client/modules/notify.lua`
+- `client/modules/state.lua`
+- `client/modules/theme.lua`
+- `fxmanifest.lua`
+- `server/custom.lua`
+- `server/custom/framework/es_extended.lua` (new)
+- `server/custom/framework/qb-core.lua` (new)
+- `server/custom/framework/qbx_core.lua` (new)
+- `server/custom/framework/qs-core.lua` (new)
+- `server/custom/inventory/es_extended.lua` (new)
+- `server/custom/inventory/none.lua` (new)
+- `server/custom/inventory/ox_inventory.lua` (new)
+- `server/custom/inventory/qb-inventory.lua` (new)
+- `server/custom/inventory/qs-core.lua` (new)
+- `server/custom/inventory/qs-inventory.lua` (new)
+- `server/custom/notify/native.lua` (new)
+- `server/custom/society/esx_addonaccount.lua` (new)
+- `server/custom/society/none.lua` (new)
+- `server/custom/society/qb-banking.lua` (new)
+- `server/custom/society/qs-banking.lua` (new)
+- `server/custom/vehiclekeys/none.lua` (new)
+- `server/custom/vehiclekeys/qb-vehiclekeys.lua` (new)
+- `server/custom/vehiclekeys/qbx_vehiclekeys.lua` (new)
+- `server/custom/vehiclekeys/qs-vehiclekeys.lua` (new)
+- `server/main.lua`
+- `server/modules/framework.lua`
+- `server/modules/inventory.lua`
+- `server/modules/migrate.lua` (new)
+- `server/modules/misc.lua`
+- `server/modules/settings.lua`
+- `server/modules/society.lua`
+- `shared/defaults.lua`
+- `web/*`
 
 ## [0.7.0] - 2026-12-12
 
@@ -319,10 +911,21 @@
 ### API
 - Client exports `GetTheme`, `SetTheme(theme|nil)`, `ApplyTheme(serverUi)` and the local event `bxnde-bridge:themeChanged`.
 
+### Files
+- `client/modules/theme.lua` (new)
+- `fxmanifest.lua`
+- `locales/en.json`
+- `locales/hu.json`
+- `web/*`
+
 ## [0.6.3] - 2026-12-12
 
 ### Changed
 - Cards, rows, toggles and add tiles keep their natural height again instead of stretching to the bottom of the window; the window background shows below them. Only charts fill the free space.
+
+### Files
+- `fxmanifest.lua`
+- `web/*`
 
 ## [0.6.2] - 2026-12-12
 
@@ -332,6 +935,12 @@
 - Every layout (dock, full screen, icon rail, floating, cyberpunk) is built from the same parts as the classic one, without empty side columns. Switching the layout no longer freezes the opening animation.
 - New `AddTile`, `SettingsColumns` and `.bx-card` building blocks.
 - Status card (framework, connected modules) at the bottom of the sidebar.
+
+### Files
+- `fxmanifest.lua`
+- `locales/en.json`
+- `locales/hu.json`
+- `web/*`
 
 ## [0.6.1] - 2026-12-12
 
