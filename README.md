@@ -4,7 +4,7 @@
 
 **One integration layer for every bxnde script — frameworks, inventories, UI and more, configured in game.**
 
-![version](https://img.shields.io/badge/version-0.27.2-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
+![version](https://img.shields.io/badge/version-0.30.0-3b82f6?style=for-the-badge) ![FiveM](https://img.shields.io/badge/FiveM-resource-f97316?style=for-the-badge) ![frameworks](https://img.shields.io/badge/frameworks-QBCore%20%2F%20Qbox%20%2F%20ESX-22c55e?style=for-the-badge) ![languages](https://img.shields.io/badge/languages-15-a855f7?style=for-the-badge) ![config](https://img.shields.io/badge/config-in%20game-0ea5e9?style=for-the-badge)
 
 </div>
 
@@ -224,6 +224,13 @@ Bridge.SetSharedLook({ layout = 'cyber', accent = 'rose' }, source) -- saves it 
 Bridge.RegisterUsableItem('water', function(source, item) end)   -- server; item = { name, slot, metadata } or nil
 Bridge.CanCarryItem(source, 'water', 2)
 Bridge.GetItems()                            -- item list of the inventory
+Bridge.EnsureItems({ { name = 'repairkit', label = 'Repair kit', weight = 2000, description = '...', image = 'items/repairkit.png' } })
+                                             -- server: creates the missing items (+ images) -> { added, missing, restart, images, supported }
+                                             -- ox_inventory: data/items.lua, qs-inventory: qs_inventory_creator table, qb: qb-core shared items, ESX: items table
+Bridge.MissingItems({ 'repairkit', 'tyre' }) -- names the inventory does not know yet
+-- Writing into the inventory folder needs this line in server.cfg (before ensure bxnde-bridge), else `blocked` is set:
+--   add_filesystem_permission bxnde-bridge write ox_inventory      (or qs-inventory / qb-inventory)
+Bridge.PendingItems()                        -- { [item] = inventory } created, loaded after that inventory restarts
 Bridge.OpenStash(source, 'my_stash', { label = 'Storage', slots = 50, weight = 100000 })
 Bridge.OpenPlayerInventory(source, target)   -- search another player
 
@@ -241,6 +248,9 @@ Bridge.GiveVehicleKeys(source, plate, model)
 Bridge.RemoveVehicleKeys(source, plate, model)
 Bridge.AddOwnedVehicle(source, 'sultan', { garage = 'central' })   -- plate or nil; ESX / qs-core: owned_vehicles, QBCore / Qbox: player_vehicles
 Bridge.IsPlateTaken('AB12CDE')
+Bridge.GetVehicleOwner('AB12CDE')                -- identifier (citizenid on QBCore / Qbox) or nil
+Bridge.GetVehicleProps('AB12CDE')                -- saved properties table or nil
+Bridge.SaveVehicleProps('AB12CDE', props, true)  -- merge = keep the keys that are not given; true when written
 
 -- Anticheat (see "Anticheat")
 Bridge.AnticheatBypass(source, { 'noclip', 'vehicle' }, 8000, 'garage')   -- kinds, milliseconds, reason
@@ -299,6 +309,9 @@ Bridge.ShowTextUI('Open', 'E')
 Bridge.HideTextUI()
 local id = Bridge.AddPoint({ coords = vec3(0, 0, 70), label = 'Press', onSelect = function() end })
 Bridge.RemovePoint(id)
+-- optional point fields: sub (second line), color ('#rrggbb'), style ('text' default | 'dot')
+local text = Bridge.AddText({ coords = vec3(0, 0, 70), label = 'Workshop', sub = 'Open 0-24', icon = 'wrench' }) -- 3D text, no key
+Bridge.RemoveText(text)
 Bridge.SetHudHidden(true)                    -- hide HUD and minimap while your UI is open
 Bridge.IsHudHidden()
 
@@ -342,6 +355,8 @@ Bridge.OpenWardrobe()
 Bridge.OpenJobOutfits()
 Bridge.ReloadSkin()                          -- loads the saved character look again (false: not supported by the wardrobe)
 Bridge.GiveVehicleKeys(vehicle)
+Bridge.GetVehicleProperties(vehicle)          -- mods, colours, extras (framework format, native fallback)
+Bridge.SetVehicleProperties(vehicle, props)
 Bridge.RemoveVehicleKeys(vehicle)
 Bridge.SetFuel(vehicle, 100)
 Bridge.HasScreenshot()
