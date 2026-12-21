@@ -1,5 +1,53 @@
 # Changelog
 
+## [0.30.0] - 2026-12-21
+
+### Added
+- Item install for scripts: `EnsureItems(list)` creates the missing items of a script in the inventory, together with their images. Works with ox_inventory (data/items.lua), qs-inventory (item creator table), qb-inventory (shared items) and ESX (items table).
+- `MissingItems(names)` and `PendingItems()` for self checks: which items are missing and which wait for an inventory restart.
+- If the server does not let the bridge write into the inventory folder, the result says so with the line to add to server.cfg: `add_filesystem_permission bxnde-bridge write ox_inventory`.
+
+### Files
+- `CHANGELOG.md`, `README.md`, `fxmanifest.lua`
+- `server/main.lua`
+- `server/modules/items.lua` (new)
+
+## [0.29.0] - 2026-12-21
+
+### Added
+- Passive 3D texts: new client exports `AddText(data)` and `RemoveText(id)`. A text has a label, an optional second line (`sub`), an icon and a colour. bxnde-interface draws it; without it a plain GTA text is shown. Texts are sent again when bxnde-interface restarts.
+- Interaction points take `sub`, `color` and `style` too.
+
+### Changed
+- The native interaction provider draws a 3D text instead of a GTA marker.
+- Smoother click animation: it always plays to the end, also when the window or the page changes, and pressed buttons come back softly.
+
+### Fixed
+- `GetCharacter` on ESX no longer fails when the `users` table has no `phone_number` column.
+
+### Files
+- `CHANGELOG.md`, `README.md`, `fxmanifest.lua`
+- `client/custom/interact/bxnde-interface.lua`
+- `client/custom/interact/native.lua`
+- `client/main.lua`
+- `client/modules/interact.lua`
+- `server/custom/framework/es_extended.lua`
+- `types/bridge.lua`
+- `web/*`
+
+## [0.28.0] - 2026-12-20
+
+### Added
+- Vehicle properties on the client: `GetVehicleProperties(vehicle)` and `SetVehicleProperties(vehicle, props)`. They use the framework's own functions and fall back to a native version with the same keys.
+- Owned vehicles on the server: `GetVehicleOwner(plate)`, `GetVehicleProps(plate)` and `SaveVehicleProps(plate, props, merge)`. Tuning and repair scripts can save mods into the garage.
+
+### Files
+- `CHANGELOG.md`
+- `README.md`
+- `client/modules/vehicleprops.lua` (new)
+- `fxmanifest.lua`
+- `server/modules/vehicles.lua`
+
 ## [0.27.2] - 2026-12-20
 
 ### Fixed
